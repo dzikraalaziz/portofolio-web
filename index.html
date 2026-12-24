@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dzikra Al Aziz · Biomedical Engineering</title>
+<meta name="description" content="Portfolio of Dzikra Al Aziz, Biomedical Engineering student at Telkom University. Body-signal projects, robots, electronics, and design.">
+<!-- ikon tab -->
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#060C16">
+<!-- pratinjau saat tautan dibagikan (LinkedIn, WhatsApp, dll.).
+     SETELAH ONLINE: ganti og:image dan og:url jadi alamat lengkap (https://...), karena LinkedIn & WhatsApp tidak membaca alamat pendek. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dzikra Al Aziz">
+<meta property="og:title" content="Dzikra Al Aziz · Biomedical Engineering">
+<meta property="og:description" content="Biomedical Engineering student at Telkom University. Projects in body signals, robotics, electronics, and design.">
+<meta property="og:image" content="og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dzikra Al Aziz, Biomedical Engineering portfolio, with an ECG trace">
+<meta property="og:url" content="">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Manrope:wght@400;500;700&family=Michroma&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    /* tema gelap (bawaan) */
+    color-scheme: dark;
+    --latar-dasar: #060C16; --teks: #E6EEF5; --teks-balik: #060C16;
+    --teal: #5FE3CF; --teal-rgb: 95, 227, 207; --periwinkle: #8E9CFF; --maroon: #CC6178;
+    --kartu: #0E2233; --pil: #0E2233; --pil-rgb: 14, 34, 51; --panel: rgba(14, 34, 51, 0.55);
+    --garis-rgb: 230, 238, 245; --lapis-rgb: 6, 12, 22;
+  }
+  [data-tema="terang"] {
+    /* tema terang: latar putih kebiruan, teks biru tua, aksen digelapkan supaya tetap terbaca */
+    color-scheme: light;
+    --latar-dasar: #F4F7FA; --teks: #0E2233; --teks-balik: #F4F7FA;
+    --teal: #0E9488; --teal-rgb: 14, 148, 136; --periwinkle: #4C59D1; --maroon: #9E2F4A;
+    --pil: #FFFFFF; --pil-rgb: 255, 255, 255; --panel: rgba(255, 255, 255, 0.72);
+    --garis-rgb: 14, 34, 51; --lapis-rgb: 240, 244, 248;
+  }
+  html.ganti-tema *, html.ganti-tema *::before { transition: background-color 0.45s, color 0.45s, border-color 0.45s !important; }
+  /* kartu batu & label di atas foto tetap gelap di kedua tema */
+  .kartu, .galeri-kegiatan span { color: #E6EEF5; }
+  .kartu { border-color: rgba(230, 238, 245, 0.12) !important; }
+  /* aksen maroon: hanya untuk hal kecil, yaitu nomor, tahun, dan satu kata di judul.
+     Maroon asli (#800000) terlalu gelap untuk teks di latar gelap, jadi dipakai maroon yang sedikit lebih terang. */
+  em.hangat { font-style: normal; color: var(--maroon); }
+  .label .nomor { color: var(--maroon); }
+  * { margin: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  html, body { overflow-x: clip; }
+  body { color: var(--teks); font-family: "Manrope", sans-serif; background: var(--latar-dasar); }
+  h1, h2, h3 { font-family: "Michroma", sans-serif; font-weight: 400; letter-spacing: 0.06em; }
+  p { line-height: 1.6; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  :focus-visible { outline: 2px solid var(--periwinkle); outline-offset: 3px; }
+  .mono { font-family: "JetBrains Mono", monospace; font-size: 12px; }
+  .label { color: var(--periwinkle); }
+  button.polos { all: unset; display: block; cursor: zoom-in; }
+  button.polos:focus-visible { outline: 2px solid var(--periwinkle); outline-offset: 3px; }
+
+  /* ---------- lapisan latar (tetap di tempat) ---------- */
+  #suasana { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: #15394A; }  /* warna tiap bagian, diatur JS */
+  #latar { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+  main { position: relative; z-index: 1; }
+  [data-gerak] { will-change: transform, opacity; }
+
+  /* ---------- intro ---------- */
+  html.sedang-intro { overflow: hidden; }
+  .tanpa-intro #intro { display: none; }
+  #intro { position: fixed; inset: 0; z-index: 100; cursor: pointer; background: rgba(var(--lapis-rgb), calc(1 - var(--keluar, 0))); transition: opacity 0.45s; animation: introCadangan 0s 12s forwards; }
+  #intro.lewat { opacity: 0; }
+  @keyframes introCadangan { to { visibility: hidden; } }   /* jaga-jaga bila JS gagal: intro tidak menutup layar selamanya */
+  #intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #intro .sumber { position: absolute; top: 24px; left: 28px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--periwinkle); opacity: calc(0.7 * (1 - var(--keluar, 0))); animation: muncul 0.6s 0.1s both; }
+  #intro .tengah { position: absolute; left: 0; right: 0; top: 30%; text-align: center; padding: 0 20px; opacity: calc(1 - var(--keluar, 0)); transform: translateY(calc(var(--keluar, 0) * -30px)); }
+  #intro .nama { font-family: "Michroma", sans-serif; font-size: clamp(30px, 6.4vw, 92px); letter-spacing: 0.08em; line-height: 1.1; text-shadow: 0 0 calc(var(--detak, 0) * 28px) rgba(var(--teal-rgb), calc(var(--detak, 0) * 0.9)); }
+  #intro .nama span { display: inline-block; opacity: 0; transform: translateY(10px); transition: opacity 0.5s, transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), color 1.2s; color: var(--teal); }
+  #intro .nama span.nyala { opacity: 1; transform: none; color: var(--teks); }
+  #intro .nama .spasi { width: 0.4em; }
+  #intro .sub { margin-top: 18px; font-family: "JetBrains Mono", monospace; font-size: clamp(11px, 1.1vw, 14px); letter-spacing: 0.12em; opacity: 0; transition: opacity 0.8s; }
+  #intro .sub.nyala { opacity: 0.75; }
+  #lewati { position: absolute; right: 28px; bottom: 28px; font: 500 14px "Manrope", sans-serif; color: var(--teks); background: transparent; border: 1px solid rgba(var(--garis-rgb), 0.3); border-radius: 999px; padding: 10px 18px; cursor: pointer; opacity: calc(1 - var(--keluar, 0)); animation: muncul 0.5s 0.8s both; }
+  #lewati:hover { border-color: rgba(var(--garis-rgb), 0.7); }
+  @keyframes muncul { from { opacity: 0; } }
+  @media (max-width: 900px) { #intro .tengah { top: 34%; } #lewati { right: 50%; transform: translateX(50%); bottom: 32px; } }
+
+  /* ---------- pinggir: sinyal asli + jalur saraf + keterangan ---------- */
+  #pinggir { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+  .jalur { position: fixed; left: 22px; top: 50%; transform: translateY(-50%); z-index: 9; display: flex; flex-direction: column; gap: 26px; }
+  .jalur .garis { position: absolute; left: 5px; top: 6px; bottom: 6px; width: 1px; background: rgba(var(--garis-rgb), 0.14); }
+  .jalur .isi { position: absolute; inset: 0; background: var(--teal); transform-origin: top; transform: scaleY(0); }
+  .jalur a { position: relative; display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .jalur i { width: 11px; height: 11px; border-radius: 999px; background: var(--pil); border: 1px solid rgba(var(--garis-rgb), 0.35); transition: background 0.3s, border-color 0.3s, box-shadow 0.3s; }
+  .jalur a.aktif i { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 10px rgba(var(--teal-rgb), 0.6); }
+  .jalur a span { font-family: "JetBrains Mono", monospace; font-size: 11px; padding: 3px 8px; border-radius: 4px; background: var(--pil); opacity: 0; transform: translateX(-6px); transition: opacity 0.25s, transform 0.25s; pointer-events: none; white-space: nowrap; }
+  .jalur a:hover span, .jalur a:focus-visible span { opacity: 1; transform: none; }
+  .bacaan { position: fixed; right: 16px; top: 50%; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl; z-index: 9; font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: 0.08em; color: var(--periwinkle); opacity: 0.7; transition: opacity 0.25s; pointer-events: none; }
+  @media (max-width: 900px) { .jalur, .bacaan { display: none; } }
+
+  /* ---------- navigasi ---------- */
+  .atas { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 18px 40px; }
+  .merek { font-weight: 700; text-decoration: none; font-size: 15px; }
+  .menu { position: relative; display: flex; gap: 4px; padding: 5px; list-style: none; background: var(--pil); border: 1px solid rgba(var(--garis-rgb), 0.12); border-radius: 999px; }
+  .menu li { position: relative; z-index: 1; }
+  .menu a { display: block; padding: 8px 16px; border-radius: 999px; text-decoration: none; font-size: 14px; transition: color 0.35s; }
+  .menu a:not(.aktif):hover { background: rgba(var(--garis-rgb), 0.08); }
+  .menu a.aktif { color: var(--teks-balik); }
+  .menu .ajak { font-weight: 500; }
+  /* pil putih yang bergeser ke menu yang dipilih / bagian yang sedang dibaca (diatur js/menu.js) */
+  .menu .penanda { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 999px; background: var(--teks); pointer-events: none;
+    transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1), width 0.5s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.3s; }
+  .menu .penanda.tanpa-geser { transition: opacity 0.3s; }   /* pindah langsung, tapi tetap muncul pelan */
+  @media (prefers-reduced-motion: reduce) { .menu .penanda, .menu a { transition: none; } }
+
+  .pilih-tema svg { width: 14px; height: 14px; display: block; }
+  @media (max-width: 480px) { .pilih-tema button[aria-pressed="true"] { display: none; } }   /* HP: cukup satu tombol untuk pindah tema */
+  .pilih-bahasa, .pilih-tema { display: flex; padding: 4px; margin-left: 8px; background: var(--pil); border: 1px solid rgba(var(--garis-rgb), 0.12); border-radius: 999px; }
+  .pilih-bahasa button, .pilih-tema button { font: 500 12px "JetBrains Mono", monospace; color: var(--teks); background: transparent; border: 0; border-radius: 999px; padding: 6px 10px; cursor: pointer; opacity: 0.6; }
+  .pilih-bahasa button[aria-pressed="true"], .pilih-tema button[aria-pressed="true"] { background: rgba(var(--garis-rgb), 0.14); opacity: 1; }
+  .atas nav { display: flex; align-items: center; }
+  html.belum-bahasa body > header, html.belum-bahasa main { visibility: hidden; animation: tampilCadangan 0s 2.5s forwards; }
+  @keyframes tampilCadangan { to { visibility: visible; } }
+
+  /* ---------- hero ---------- */
+  .hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 40px; padding: 110px 6vw 60px 8vw; }
+  .hero h1 { font-size: clamp(28px, 3.3vw, 50px); line-height: 1.2; }
+  .hero h1 .redup { opacity: 0.55; }
+  .hero .sub { margin-top: 26px; font-size: clamp(15px, 1.3vw, 18px); max-width: 520px; opacity: 0.82; }
+  .hero .sub b { font-weight: 700; }
+  .tombol-tombol { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+  .tombol { display: inline-block; font: 500 15px "Manrope", sans-serif; text-decoration: none; color: var(--teks); padding: 13px 22px; border-radius: 16px; border: 1px solid rgba(var(--garis-rgb), 0.25); background: transparent; cursor: pointer; }
+  .tombol:hover { border-color: rgba(var(--garis-rgb), 0.6); }
+  .tombol.utama { background: var(--teks); color: var(--teks-balik); border-color: var(--teks); }
+
+  /* tumpukan kartu */
+  .tumpukan { position: relative; height: min(560px, 72svh); perspective: 1400px; touch-action: pan-y; user-select: none; }
+  .kartu { position: absolute; top: 50%; left: 50%; width: min(340px, 30vw); aspect-ratio: 34 / 46; border-radius: 16px; overflow: hidden; cursor: pointer; background: var(--kartu); border: 1px solid rgba(var(--garis-rgb), 0.12); transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.6s, filter 0.6s; }
+  .kartu img, .kartu canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .kartu img { opacity: 0; transition: opacity 0.4s; }
+  .kartu img.siap { opacity: 1; }
+  .kartu .meta { position: absolute; top: 18px; left: 20px; right: 20px; z-index: 2; font-family: "JetBrains Mono", monospace; font-size: 11px; opacity: 0.85; }
+  .kartu .bawah { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 60px 22px 22px; background: linear-gradient(transparent, rgba(6, 12, 22, 0.85)); }
+  .kartu h3 { font-size: clamp(20px, 1.9vw, 28px); line-height: 1.2; }
+  .kartu .bawah p { margin-top: 8px; font-size: 14px; opacity: 0.8; }
+  .kartu.depan { cursor: default; }
+  .panah { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; }
+  .panah button { width: 40px; height: 40px; border-radius: 999px; cursor: pointer; font-size: 16px; background: var(--pil); color: var(--teks); border: 1px solid rgba(var(--garis-rgb), 0.2); }
+  .panah .titik { display: flex; gap: 6px; }
+  .panah .titik span { width: 6px; height: 6px; border-radius: 999px; background: rgba(var(--garis-rgb), 0.25); transition: background 0.3s, width 0.3s; }
+  .panah .titik span.aktif { background: var(--teal); width: 18px; }
+
+  /* ---------- bagian umum ---------- */
+  .bagian { padding: 140px 8vw 60px; max-width: 1320px; margin: 0 auto; }
+  .bagian h2 { font-size: clamp(22px, 2.4vw, 36px); margin-top: 12px; line-height: 1.3; }
+  .bagian .pengantar { margin-top: 16px; max-width: 640px; opacity: 0.8; }
+
+  /* ---------- sekilas: panggung yang terkunci saat scroll, foto datang dari titik tengah ---------- */
+  .sekilas { position: relative; height: 520svh; }
+  .panggung { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-items: center; perspective: 900px; }
+  .sekilas .tengah { position: relative; z-index: 2; text-align: center; max-width: 640px; padding: 0 24px; will-change: opacity, transform; }
+  .sekilas .tengah h2 { font-size: clamp(24px, 3vw, 44px); line-height: 1.3; margin-top: 12px; }
+  #foto-melayang { position: absolute; inset: 0; z-index: 1; transform-style: preserve-3d; }
+  .melayang { position: absolute; left: 50%; top: 50%; width: var(--w, 240px); margin: 0; cursor: zoom-in; opacity: 0; will-change: transform, opacity; }
+  .melayang img { width: 100%; height: auto; border-radius: 4px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4); }
+  .melayang figcaption { margin-top: 8px; font-family: "JetBrains Mono", monospace; font-size: 11px; opacity: 0.7; }
+  @media (prefers-reduced-motion: reduce) {
+    .sekilas { height: auto; }
+    .panggung { position: static; height: auto; display: flex; flex-direction: column-reverse; gap: 36px; padding: 120px 24px 40px; perspective: none; }
+    #foto-melayang { position: static; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+    .melayang { position: static; opacity: 1; width: 170px !important; }
+  }
+
+  /* ---------- proyek ---------- */
+  .daftar-proyek { display: grid; gap: 28px; margin-top: 40px; }
+  .proyek { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 36px; align-items: center; padding: 26px; border-radius: 16px; background: var(--panel); border: 1px solid rgba(var(--garis-rgb), 0.08); scroll-margin-top: 90px; }
+  .proyek:nth-child(even) .galeri { order: 2; }
+  .galeri { display: grid; gap: 10px; grid-template-columns: repeat(var(--kolom, 1), minmax(0, 1fr)); }
+  .galeri button { all: unset; display: block; cursor: zoom-in; border-radius: 4px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--kartu); }
+  .galeri button:focus-visible { outline: 2px solid var(--periwinkle); }
+  .galeri.satu button { aspect-ratio: 16 / 10; }
+  .galeri img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1); }
+  .galeri button:hover img { transform: scale(1.04); }
+  .galeri img.batu { object-fit: contain; }
+  .proyek h3 { font-size: clamp(17px, 1.6vw, 23px); line-height: 1.35; margin-top: 8px; }
+  .proyek .isi { margin-top: 12px; opacity: 0.85; }
+  .tag { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding: 0; list-style: none; }
+  .tag li { font-family: "JetBrains Mono", monospace; font-size: 11px; padding: 4px 10px; border: 1px solid rgba(var(--garis-rgb), 0.2); border-radius: 999px; }
+  .status { margin-top: 12px; font-size: 13px; opacity: 0.6; }
+
+  /* ---------- tentang ---------- */
+  .tentang-isi { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; margin-top: 36px; align-items: start; }
+  .foto-diri { border-radius: 16px; overflow: hidden; aspect-ratio: 3 / 4; border: 1px solid rgba(var(--garis-rgb), 0.15); }
+  .foto-diri img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+  .tentang-isi > div > p { opacity: 0.85; max-width: 640px; }
+  .garis-waktu { list-style: none; padding: 0; margin-top: 30px; display: grid; gap: 18px; border-left: 1px solid rgba(var(--teal-rgb), 0.4); }
+  .garis-waktu li { padding-left: 22px; position: relative; }
+  .garis-waktu li::before { content: ""; position: absolute; left: -4px; top: 6px; width: 7px; height: 7px; border-radius: 999px; background: var(--teal); }
+  .garis-waktu .tahun { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--maroon); }
+  .garis-waktu b { display: block; font-weight: 500; margin-top: 2px; }
+  .garis-waktu .ket { display: block; font-size: 14px; opacity: 0.7; margin-top: 2px; }
+
+  /* ---------- pengalaman & prestasi ---------- */
+  .dua-kolom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; margin-top: 36px; }
+  .daftar { list-style: none; padding: 0; display: grid; gap: 12px; }
+  .daftar li { padding-left: 18px; position: relative; opacity: 0.88; line-height: 1.55; font-size: 15px; }
+  .daftar li::before { content: ""; position: absolute; left: 0; top: 0.75em; width: 6px; height: 1px; background: var(--teal); }
+  .daftar .tahun { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--maroon); margin-left: 6px; }
+  .judul-kecil { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--periwinkle); margin-bottom: 14px; }
+  .galeri-kegiatan { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .galeri-kegiatan button { all: unset; position: relative; display: block; cursor: zoom-in; border-radius: 4px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--kartu); }
+  .galeri-kegiatan button:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+  .galeri-kegiatan button:nth-last-child(-n+2) { grid-column: span 2; aspect-ratio: 16 / 7; }
+  .galeri-kegiatan button:focus-visible { outline: 2px solid var(--periwinkle); }
+  .galeri-kegiatan img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1); }
+  .galeri-kegiatan button:hover img { transform: scale(1.04); }
+  .galeri-kegiatan span { position: absolute; left: 8px; bottom: 8px; font-family: "JetBrains Mono", monospace; font-size: 10px; padding: 3px 7px; border-radius: 4px; background: rgba(6, 12, 22, 0.75); }
+  .sorotan { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 22px; align-items: center; margin-bottom: 28px; padding: 18px; border-radius: 16px; background: var(--panel); border: 1px solid rgba(var(--garis-rgb), 0.08); }
+  .sorotan .polos { border-radius: 4px; overflow: hidden; }
+  .sorotan h3 { font-size: 15px; line-height: 1.5; }
+  .sorotan p { font-size: 14px; opacity: 0.75; margin-top: 6px; }
+
+  /* ---------- kontak ---------- */
+  /* kursor kristal: gayanya ada di js/kursor.js (dipakai juga di atlas.html) */
+  .kontak { padding-bottom: 90px; }
+  /* tombol kontak: isian yang bergeser ke tombol yang diarahkan / diklik (diatur js/menu.js) */
+  .geser { position: relative; }
+  .geser .tombol { position: relative; z-index: 1; transition: color 0.35s, border-color 0.35s; }
+  .geser .tombol.utama { background: transparent; color: var(--teks); border-color: rgba(var(--garis-rgb), 0.25); }
+  .geser .tombol.aktif { color: var(--teks-balik); border-color: transparent; }
+  .geser .isian { position: absolute; z-index: 0; left: 0; top: 0; width: 0; height: 0; border-radius: 16px; background: var(--teks); pointer-events: none;
+    transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1), width 0.5s cubic-bezier(0.22, 0.61, 0.36, 1), height 0.5s cubic-bezier(0.22, 0.61, 0.36, 1); }
+  .geser .isian.tanpa-geser { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .geser .isian, .geser .tombol { transition: none; } }
+  .kontak h2 { font-size: clamp(28px, 3.6vw, 52px); }
+  .kaki { margin-top: 70px; font-family: "JetBrains Mono", monospace; font-size: 11px; opacity: 0.45; line-height: 1.7; }
+
+  /* ---------- pop up foto ---------- */
+  #popup { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 5vh 5vw; background: rgba(var(--lapis-rgb), 0.92); opacity: 0; pointer-events: none; transition: opacity 0.35s; }
+  #popup.buka { opacity: 1; pointer-events: auto; }
+  #popup figure { max-width: min(1000px, 90vw); transform: scale(0.94); transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1); }
+  #popup.buka figure { transform: none; }
+  #popup img { max-height: 78vh; width: auto; margin: 0 auto; border-radius: 16px; }
+  #popup figcaption { text-align: center; margin-top: 14px; font-size: 14px; opacity: 0.85; }
+  #popup button { position: absolute; top: 20px; right: 24px; width: 44px; height: 44px; border-radius: 999px; font-size: 18px; cursor: pointer; background: var(--pil); color: var(--teks); border: 1px solid rgba(var(--garis-rgb), 0.25); }
+
+  /* ---------- HP ---------- */
+  @media (max-width: 480px) { .merek { display: none; } .atas { justify-content: center; } }
+  @media (max-width: 900px) {
+    .atas { padding: 14px 16px; background: linear-gradient(rgba(var(--pil-rgb), 0.95) 65%, transparent); }
+    .menu a { padding: 7px 11px; font-size: 13px; }
+    .menu .sembunyi-hp { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 96px 24px 40px; gap: 24px; }
+    .tumpukan { height: 470px; }
+    .kartu { width: min(280px, 70vw); }
+    .bagian { padding: 100px 24px 40px; }
+    .sekilas { height: 460svh; }
+    .melayang figcaption { display: none; }   /* foto kecil di HP: keterangan muncul saat foto dibuka */
+    .proyek { grid-template-columns: 1fr; padding: 18px; gap: 20px; }
+    .proyek:nth-child(even) .galeri { order: 0; }
+    .tentang-isi, .dua-kolom { grid-template-columns: 1fr; gap: 32px; }
+    .foto-diri { max-width: 260px; }
+    .sorotan { grid-template-columns: 100px minmax(0, 1fr); }
+    .galeri-kegiatan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .galeri-kegiatan button:nth-last-child(-n+2) { grid-column: auto; aspect-ratio: 4 / 3; }
+  }
+</style>
+
+<script>
+  // intro dilewati bila pengguna memilih kurangi-gerak, atau datang dari halaman lain lewat tautan ke bagian tertentu (#kontak, dst.).
+  // Kalau halaman di-refresh, intro tetap diputar walau alamatnya masih ber-#.
+  // tema: pilihan pengunjung (bawaan gelap), dipasang sebelum halaman tampil supaya tidak berkedip
+  try { document.documentElement.dataset.tema = localStorage.getItem("tema") === "terang" ? "terang" : "gelap"; } catch (e) { document.documentElement.dataset.tema = "gelap"; }
+  // bahasa bawaan Inggris; sembunyikan teks sebentar sampai terjemahan dipasang, supaya tidak berkedip
+  try { if ((localStorage.getItem("bahasa") || "en") !== "id") document.documentElement.classList.add("belum-bahasa"); } catch (e) {}
+  const muatUlang = performance.getEntriesByType("navigation")[0]?.type === "reload";
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || (location.hash && !muatUlang)) document.documentElement.classList.add("tanpa-intro");
+  // refresh = mulai lagi dari atas (pengguna minta 2026-12-24): buang #tujuan di alamat dan jangan pulihkan posisi gulir lama
+  if (muatUlang) {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    scrollTo(0, 0);
+    // browser kadang masih menjalankan lompatan ke #tujuan lama setelah halaman dimuat; paksa kembali ke atas
+    const keAtas = () => scrollTo({ top: 0, behavior: "instant" });
+    addEventListener("load", () => { keAtas(); setTimeout(keAtas, 0); }, { once: true });
+  }
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<div id="intro" role="dialog" aria-label="Intro">
+  <canvas aria-hidden="true"></canvas>
+  <p class="sumber" data-t="intro.sumber">MIT-BIH · rekaman 100 · 360 Hz</p>
+  <div class="tengah">
+    <p class="nama" aria-label="Dzikra Al Aziz"><span>D</span><span>z</span><span>i</span><span>k</span><span>r</span><span>a</span><span class="spasi"> </span><span>A</span><span>l</span><span class="spasi"> </span><span>A</span><span>z</span><span>i</span><span>z</span></p>
+    <p class="sub" data-t="intro.sub">Teknik Biomedis · Telkom University</p>
+  </div>
+  <button type="button" id="lewati" data-t="intro.lewati">Lewati intro <span aria-hidden="true">→</span></button>
+</div>
+<div id="suasana" aria-hidden="true"></div>
+<canvas id="latar" aria-hidden="true"></canvas>
+<canvas id="pinggir" aria-hidden="true"></canvas>
+<nav class="jalur" id="jalur" aria-label="Posisi di halaman" data-t-aria="jalur.aria">
+  <span class="garis" aria-hidden="true"><span class="isi"></span></span>
+  <a href="#atas" data-ke="hero"><i></i><span data-t="jalur.awal">Awal</span></a>
+  <a href="#sekilas" data-ke="sekilas"><i></i><span data-t="jalur.sekilas">Sekilas</span></a>
+  <a href="#proyek" data-ke="proyek"><i></i><span data-t="jalur.proyek">Proyek</span></a>
+  <a href="#tentang" data-ke="tentang"><i></i><span data-t="jalur.tentang">Tentang</span></a>
+  <a href="#pengalaman" data-ke="pengalaman"><i></i><span data-t="jalur.pengalaman">Pengalaman</span></a>
+  <a href="#kontak" data-ke="kontak"><i></i><span data-t="jalur.kontak">Kontak</span></a>
+</nav>
+<p class="bacaan" id="bacaan" aria-hidden="true"></p>
+
+<header class="atas">
+  <a class="merek" href="#atas">Dzikra Al Aziz</a>
+  <nav aria-label="Menu utama" data-t-aria="menu.aria">
+    <ul class="menu">
+      <li><a href="#proyek" data-t="menu.proyek">Proyek</a></li>
+      <li><a href="#tentang" data-t="menu.tentang">Tentang</a></li>
+      <li class="sembunyi-hp"><a href="#pengalaman" data-t="menu.pengalaman">Pengalaman</a></li>
+      <li><a class="ajak" href="#kontak" data-t="menu.kontak">Kontak</a></li>
+      <li class="penanda" aria-hidden="true"></li>
+    </ul>
+    <div class="pilih-bahasa" role="group" aria-label="Bahasa" data-t-aria="bahasa.aria">
+      <button type="button" data-bahasa="en" aria-pressed="false" lang="en">EN</button><button type="button" data-bahasa="id" aria-pressed="false" lang="id">ID</button>
+    </div>
+    <div class="pilih-tema" role="group" aria-label="Tema" data-t-aria="tema.aria">
+      <button type="button" data-tema-pilih="gelap" aria-pressed="false" aria-label="Mode gelap" data-t-aria="tema.gelap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button type="button" data-tema-pilih="terang" aria-pressed="false" aria-label="Mode terang" data-t-aria="tema.terang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="atas" data-suasana="hero">
+    <div data-gerak="naik">
+      <h1 data-t="hero.judul">Membaca sinyal tubuh,<br><span class="redup">merakit alat kecil.</span></h1>
+      <p class="sub" data-t="hero.sub"><b>Mahasiswa Teknik Biomedis</b> di Telkom University, Bandung. Saya ingin mengembangkan teknologi kesehatan yang benar-benar bisa dimanfaatkan, mulai dari mengolah sinyal sampai merakit alatnya.</p>
+      <div class="tombol-tombol">
+        <a class="tombol utama" href="#proyek" data-t="hero.lihat">Lihat proyek</a>
+        <a class="tombol" href="#kontak" data-t="hero.hubungi">Hubungi saya</a>
+      </div>
+    </div>
+    <div class="tumpukan" id="tumpukan" tabindex="0" aria-roledescription="carousel" aria-label="Proyek pilihan" data-t-aria="hero.tumpukan" data-gerak="naik">
+      <div class="panah">
+        <button type="button" id="mundur" aria-label="Proyek sebelumnya" data-t-aria="hero.mundur">←</button>
+        <div class="titik" id="titik" aria-hidden="true"></div>
+        <button type="button" id="maju" aria-label="Proyek berikutnya" data-t-aria="hero.maju">→</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SEKILAS: detak jantung sudah memudar, foto-foto bermunculan ===== -->
+  <section class="sekilas" id="sekilas" data-suasana="sekilas">
+    <div class="panggung">
+      <div id="foto-melayang"></div>
+      <div class="tengah">
+        <p class="mono label" data-t="sekilas.label">SEKILAS</p>
+        <h2 data-t="sekilas.judul">Dari meja rakit sampai kegiatan bareng <em class="hangat">banyak orang</em>.</h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROYEK ===== -->
+  <section class="bagian" id="proyek" data-suasana="proyek">
+    <p class="mono label" data-gerak="naik" data-t="proyek.label">PROYEK</p>
+    <h2 data-gerak="naik" data-t="proyek.judul">Yang sudah dan <em class="hangat">sedang</em> saya kerjakan</h2>
+    <div class="daftar-proyek" id="daftar-proyek"></div>
+  </section>
+
+  <!-- ===== TENTANG ===== -->
+  <section class="bagian" id="tentang" data-suasana="tentang">
+    <p class="mono label" data-gerak="naik" data-t="tentang.label">TENTANG</p>
+    <h2 data-gerak="naik" data-t="tentang.judul">Sedikit tentang <em class="hangat">saya</em></h2>
+    <div class="tentang-isi">
+      <button class="polos foto-diri" type="button" data-foto="profil" aria-label="Perbesar foto Dzikra Al Aziz" data-t-aria="tentang.fotoAria" data-gerak="pop">
+        <img src="foto/profil.webp?v=2" alt="Foto Dzikra Al Aziz" data-t-alt="tentang.fotoAlt">
+      </button>
+      <div data-gerak="naik">
+        <p data-t="tentang.isi">Saya Dzikra Al Aziz, mahasiswa aktif Teknik Biomedis Telkom University yang punya semangat tinggi untuk belajar dan berkembang. Saya percaya pendidikan adalah kunci untuk memberi manfaat nyata bagi masyarakat. Berbekal pengalaman organisasi sejak sekolah, saya berusaha menyeimbangkan kemampuan akademik dan sosial.</p>
+        <ul class="garis-waktu">
+          <li><span class="tahun">2025 – 2029</span><b data-t="tentang.s1">S1 Teknik Biomedis, Telkom University</b><span class="ket" data-t="tentang.s1ket">Analisis sistem biomedis, rekayasa alat kesehatan, serta gabungan ilmu teknik dan medis.</span></li>
+          <li><span class="tahun">2022 – 2025</span><b data-t="tentang.ma">MA Pondok Pesantren Muhammadiyah Kwala Madu, jurusan IPA</b><span class="ket" data-t="tentang.maket">Membentuk cara berpikir yang logis, analitis, dan terbiasa dengan tantangan ilmiah.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PENGALAMAN & PRESTASI ===== -->
+  <section class="bagian" id="pengalaman" data-suasana="pengalaman">
+    <p class="mono label" data-gerak="naik" data-t="pengalaman.label">PENGALAMAN &amp; PRESTASI</p>
+    <h2 data-gerak="naik" data-t="pengalaman.judul">Belajar, mengajar, dan ikut <em class="hangat">bergerak</em></h2>
+    <div class="dua-kolom">
+      <div>
+        <div class="sorotan" data-gerak="pop">
+          <button class="polos" type="button" data-foto="buku" aria-label="Perbesar sampul buku" data-t-aria="buku.aria"><img src="foto/buku.webp" alt="Sampul buku Bekal Orang-Orang Shalih" data-t-alt="buku.alt" loading="lazy"></button>
+          <div><h3>Bekal Orang-Orang Shalih</h3><p data-t="buku.isi">Buku yang saya ikut tulis, terbit di UMSU Press tahun 2025.</p></div>
+        </div>
+        <p class="judul-kecil" data-gerak="naik" data-t="prestasi.label">PRESTASI</p>
+        <ul class="daftar" data-gerak="naik" data-t="prestasi.daftar">
+          <li>Semifinal Hackathon GDGoC ITB<span class="tahun">2026</span></li>
+          <li>Publikasi penelitian di International Conference on Health Sciences (ICHS)<span class="tahun">2026</span></li>
+          <li>Peserta lomba Ichibot line follower &amp; transporter ITS<span class="tahun">2026</span></li>
+          <li>Peserta Healthkathon Kemenkes<span class="tahun">2026</span></li>
+          <li>Juara 1 MTQ cabang karya tulis ilmiah Al-Qur'an, tingkat kecamatan<span class="tahun">2025</span></li>
+          <li>Juara harapan 3 MTQ cabang karya tulis ilmiah Al-Qur'an, tingkat kabupaten/kota<span class="tahun">2025</span></li>
+          <li>Piagam penghargaan pembacaan UUD 1945 (MA)<span class="tahun">2024</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="sorotan" data-gerak="pop">
+          <button class="polos" type="button" data-foto="asisten-lab" aria-label="Perbesar foto asisten praktikum Lab Dasar Komputer" data-t-aria="asisten.aria"><img src="foto/asisten-lab.webp" alt="Foto bersama asisten praktikum Laboratorium Dasar Komputer" data-t-alt="asisten.alt" loading="lazy" style="aspect-ratio:3/4;object-fit:cover"></button>
+          <div><h3 data-t="asisten.judul">Asisten Praktikum Lab Dasar Komputer</h3><p data-t="asisten.isi">Bersama tim asisten yang mengajarkan pemrograman C kepada mahasiswa.</p></div>
+        </div>
+        <p class="judul-kecil" data-gerak="naik" data-t="organisasi.label">ORGANISASI &amp; PEKERJAAN</p>
+        <ul class="garis-waktu" data-gerak="naik" style="margin-top:0" data-t="organisasi.daftar">
+          <li><span class="tahun">2026 – 2028</span><b>Asisten Praktikum, Laboratorium Dasar Komputer</b><span class="ket">Mengajarkan pemrograman C kepada mahasiswa.</span></li>
+          <li><span class="tahun">2024 – 2027</span><b>Wakil Ketua Unit Operasional Rumah Tangga &amp; Ibadah, DKM Masjid Syamsul Ulum</b><span class="ket">Merawat dan mendata alat-alat masjid.</span></li>
+          <li><span class="tahun">2024 – 2025</span><b>Staf Media, LDK Al-Fath</b></li>
+          <li><span class="tahun">2024 – 2025</span><b>Anggota Kajian Dakwah Islam, IPM</b></li>
+          <li><span class="tahun">2025</span><b>Pengajar baca-tulis Al-Qur'an di TPA</b><span class="ket">Membimbing anak-anak mengaji, menghafal, dan akhlak dasar.</span></li>
+        </ul>
+        <p class="judul-kecil" data-gerak="naik" style="margin-top:34px" data-t="panitia.label">KEPANITIAAN</p>
+        <ul class="daftar" data-gerak="naik" data-t="panitia.daftar">
+          <li>Ketua divisi media, Technofest Al-Fath FTE<span class="tahun">2026</span></li>
+          <li>Kepala departemen hari raya Iduladha 2027, PRADA<span class="tahun">2026</span></li>
+          <li>Wakil ketua divisi tarik kambing, panitia Iduladha<span class="tahun">2026</span></li>
+          <li>Divisi PDD, MTQ Tel-U dan pengabdian masyarakat lansia<span class="tahun">2026</span></li>
+          <li>Divisi logistik, pengabdian masyarakat lansia &amp; Pesantren PERSIS Ciganitri<span class="tahun">2025</span></li>
+          <li>Panitia ECOBRIK, RABBANI (Syarhil Qur'an), dan Hari Guru</li>
+        </ul>
+      </div>
+    </div>
+    <p class="judul-kecil" style="margin-top:56px" data-gerak="naik" data-t="galeri.label">DOKUMENTASI KEGIATAN</p>
+    <div class="galeri-kegiatan" data-gerak="pop">
+      <button type="button" data-foto="lab-daskom" aria-label="Perbesar foto: Lab Dasar Komputer" data-t-aria="galeri.lab.aria"><img src="foto/lab-daskom.webp" alt="Lab Dasar Komputer" data-t-alt="galeri.lab" loading="lazy"><span data-t="galeri.lab">Lab Dasar Komputer</span></button>
+      <button type="button" data-foto="prada" aria-label="Perbesar foto: PRADA" data-t-aria="galeri.prada.aria"><img src="foto/prada.webp" alt="PRADA" loading="lazy"><span>PRADA</span></button>
+      <button type="button" data-foto="ldk" aria-label="Perbesar foto: LDK Al-Fath" data-t-aria="galeri.ldk.aria"><img src="foto/ldk.webp" alt="LDK Al-Fath" loading="lazy"><span>LDK Al-Fath</span></button>
+      <button type="button" data-foto="dkm" aria-label="Perbesar foto: DKM Syamsul Ulum" data-t-aria="galeri.dkm.aria"><img src="foto/dkm.webp" alt="DKM Syamsul Ulum" loading="lazy"><span>DKM Syamsul Ulum</span></button>
+      <button type="button" data-foto="mtq" aria-label="Perbesar foto: MTQ Tel-U 2026" data-t-aria="galeri.mtq.aria"><img src="foto/mtq.webp" alt="MTQ Tel-U 2026" loading="lazy"><span>MTQ Tel-U 2026</span></button>
+      <button type="button" data-foto="pengmas-pesantren" aria-label="Perbesar foto: Pengmas pesantren" data-t-aria="galeri.pesantren.aria"><img src="foto/pengmas-pesantren.webp" alt="Pengmas pesantren" data-t-alt="galeri.pesantren" loading="lazy"><span data-t="galeri.pesantren">Pengmas pesantren</span></button>
+      <button type="button" data-foto="tpa" aria-label="Perbesar foto: Mengajar TPA" data-t-aria="galeri.tpa.aria"><img src="foto/tpa.webp" alt="Mengajar TPA" data-t-alt="galeri.tpa" loading="lazy"><span data-t="galeri.tpa">Mengajar TPA</span></button>
+    </div>
+  </section>
+
+  <!-- ===== KEAHLIAN & KONTAK ===== -->
+  <section class="bagian kontak" id="kontak" data-suasana="kontak">
+    <p class="mono label" data-gerak="naik" data-t="keahlian.label">KEAHLIAN</p>
+    <ul class="tag" data-gerak="naik" style="max-width:820px" data-t="keahlian.daftar">
+      <li>ESP32 / Arduino</li><li>merakit hardware</li><li>pemrograman C</li><li>C++</li><li>MATLAB</li><li>HTML · JavaScript</li>
+      <li>Onshape (3D)</li><li>LTspice</li><li>Quartus</li><li>UI/UX · Figma · Canva</li><li>fotografi</li><li>kepemimpinan</li><li>kerja tim</li>
+    </ul>
+    <p class="mono label" style="margin-top:90px" data-gerak="naik" data-t="kontak.label">KONTAK</p>
+    <h2 data-gerak="naik" data-t="kontak.judul">Mari <em class="hangat">ngobrol</em>.</h2>
+    <p class="pengantar" data-gerak="naik" data-t="kontak.isi">Terbuka untuk magang, lomba, dan proyek bareng di bidang teknologi kesehatan.</p>
+    <div class="tombol-tombol geser" data-gerak="naik">
+      <span class="isian" aria-hidden="true"></span>
+      <a class="tombol utama" href="mailto:dzakyaziz1212@gmail.com">dzakyaziz1212@gmail.com</a>
+      <a class="tombol" href="https://www.linkedin.com/in/dzikra-al-aziz-aa2a06366/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="tombol" href="https://www.instagram.com/dzikraalaziz/" target="_blank" rel="noopener">Instagram</a>
+      <a class="tombol" href="https://www.youtube.com/@mediskuasik" target="_blank" rel="noopener">YouTube</a>
+      <a class="tombol" href="atlas.html" data-t="kontak.atlas">Atlas Sinyal Tubuh →</a>
+    </div>
+    <p class="kaki" data-t="kontak.kaki">Detak jantung di latar dan batu di kartu berasal dari rekaman sinyal tubuh asli (<a href="https://physionet.org/" target="_blank" rel="noopener">PhysioNet</a>, lisensi ODC-By v1.0). Detailnya di <a href="atlas.html">atlas</a>.</p>
+  </section>
+</main>
+
+<div id="popup" role="dialog" aria-modal="true" aria-label="Foto" data-t-aria="popup.aria">
+  <button type="button" aria-label="Tutup foto" data-t-aria="popup.tutup">✕</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+</div>
+
+<script type="module" src="js/bahasa.js"></script>
+<script type="module" src="js/tema.js"></script>
+<script type="module" src="js/intro.js"></script>
+<script type="module" src="js/latar.js"></script>
+<script type="module" src="js/pinggir.js"></script>
+<script type="module" src="js/halaman.js"></script>
+<script type="module" src="js/menu.js"></script>
+<script type="module" src="js/kursor.js"></script>
+</body>
+</html>

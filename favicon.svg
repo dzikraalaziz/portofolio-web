@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- ikon tab: satu detak EKG teal di kotak gelap (warna palet situs) -->
+  <rect width="64" height="64" rx="14" fill="#0E2233"/>
+  <polyline points="7,36 19,36 23,31 27,36 31,36 36,13 41,50 45,36 57,36" fill="none" stroke="#5FE3CF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

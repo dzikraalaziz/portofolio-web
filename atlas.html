@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="Body Signal Atlas · Dzikra Al Aziz">
+<meta property="og:description" content="Six real body-signal recordings from PhysioNet turned into 3D stones that pulse with their data.">
+<meta property="og:image" content="og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>Atlas Sinyal Tubuh</title>
+
+<!-- Font sesuai ATURAN-DESAIN.md: Michroma (display), Manrope (teks), JetBrains Mono (data) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Manrope:wght@400;500&family=Michroma&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --cairan-dalam: #060C16;
+    --cairan-tengah: #0E2233;
+    --teks: #E6EEF5;
+    --periwinkle: #8E9CFF;
+  }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: var(--cairan-dalam); color: var(--teks); overflow: hidden; }
+  body { font-family: "Manrope", sans-serif; }
+
+  #panggung { position: fixed; inset: 0; display: block; cursor: grab; }
+  #panggung:active { cursor: grabbing; }
+
+  .label { position: fixed; left: 48px; bottom: 48px; right: 48px; pointer-events: none; }
+  .nama { font-family: "Michroma", sans-serif; font-size: 56px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .kalimat { font-size: 17px; margin-top: 8px; opacity: 0.85; }
+  .data { font-family: "JetBrains Mono", monospace; font-size: 12px; margin-top: 16px; color: var(--periwinkle); }
+  .kredit { margin-top: 6px; font-family: "JetBrains Mono", monospace; font-size: 11px; opacity: 0.5; }
+
+  .petunjuk {
+    position: fixed; top: 40px; left: 50%; transform: translateX(-50%);
+    font-size: 13px; opacity: 0.5; pointer-events: none; white-space: nowrap;
+    transition: opacity 1.2s ease;
+  }
+  .petunjuk.hilang { opacity: 0; }
+
+  /* Tombol pil polos (aturan bentuk: radius 999px) */
+  .tombol {
+    font: 500 13px "Manrope", sans-serif; color: var(--teks);
+    background: var(--cairan-tengah); border: 1px solid rgba(230, 238, 245, 0.2);
+    border-radius: 999px; padding: 10px 18px; cursor: pointer;
+  }
+  .tombol:hover { border-color: rgba(230, 238, 245, 0.5); }
+  .tombol:focus-visible, .pilih button:focus-visible { outline: 2px solid var(--periwinkle); outline-offset: 3px; }
+  #tombol-lambat { position: fixed; top: 32px; right: 48px; }
+  #tombol-kembali { position: fixed; top: 32px; left: 48px; text-decoration: none; z-index: 2; }
+
+  /* Pemilih batu: enam nama kecil di kanan */
+  .pilih {
+    position: fixed; right: 48px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 6px; list-style: none; padding: 0;
+  }
+  .pilih button {
+    font: 11px "Michroma", sans-serif; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--teks); opacity: 0.45; background: none; border: 0; padding: 8px 4px;
+    cursor: pointer; text-align: right; width: 100%;
+  }
+  .pilih button:hover { opacity: 0.8; }
+  .pilih button[aria-pressed="true"] { opacity: 1; }
+  .pilih button[aria-pressed="true"]::before { content: "— "; color: var(--periwinkle); }
+
+  #pesan-error { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; }
+
+  @media (max-width: 760px) {
+    .label { left: 24px; right: 24px; bottom: 96px; }
+    .nama { font-size: 34px; }
+    #tombol-lambat { top: 20px; right: 20px; }
+    #tombol-kembali { top: 20px; left: 20px; }
+    .petunjuk { top: 76px; }
+    .pilih {
+      top: auto; bottom: 24px; right: 0; left: 0; transform: none;
+      flex-direction: row; justify-content: center; gap: 2px; flex-wrap: wrap;
+    }
+    .pilih button { font-size: 9px; padding: 10px 6px; }
+  }
+</style>
+
+<script type="module" src="js/kursor.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<canvas id="panggung" data-kursor="genggam" role="img" aria-label="Batu sinyal tubuh yang bisa diputar"></canvas>
+
+<p class="petunjuk">geser untuk memutar batu</p>
+<a id="tombol-kembali" class="tombol" href="index.html#atlas">← <span>Kembali ke profil</span></a>
+<script>
+  // ikut bahasa pilihan di halaman utama (bawaan Inggris)
+  try { if ((localStorage.getItem("bahasa") || "en") !== "id") document.querySelector("#tombol-kembali span").textContent = "Back to profile"; } catch (e) {}
+</script>
+<button id="tombol-lambat" class="tombol" type="button" aria-pressed="false">gerak lambat 4×</button>
+
+<nav aria-label="Pilih batu"><ul class="pilih" id="pilih"></ul></nav>
+
+<div class="label" aria-live="polite">
+  <div class="nama" id="nama">—</div>
+  <div class="kalimat" id="kalimat"></div>
+  <div class="data" id="label-data">memuat data…</div>
+  <div class="kredit" id="kredit"></div>
+</div>
+
+<div id="pesan-error"></div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { buatBatu, DAFTAR_BATU, WARNA, acakTetap } from "./js/batu.js";
+
+const KURANGI_GERAK = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---------- 1. panggung ----------
+const kanvas = document.getElementById("panggung");
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true });
+} catch (e) {
+  tampilkanError("Perangkat ini belum mendukung 3D (WebGL).");
+  throw e;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(WARNA.cairanDalam);
+scene.fog = new THREE.FogExp2(WARNA.cairanDalam, 0.08);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+
+const layarSempit = () => innerWidth / innerHeight < 0.7;
+
+// Di layar yang tidak lebar, teks label memakan bagian bawah layar.
+// Jadi kamera mundur sedikit dan batu digeser ke atas supaya tidak menabrak teks.
+function aturKamera() {
+  if (!batuAktif) return;
+  const tidakLebar = innerWidth < 1100;
+  const faktor = layarSempit() ? 1.4 : tidakLebar ? 1.2 : 1;
+  kontrol.target.set(0, tidakLebar ? -0.55 : 0.1, 0);
+  const arah = kamera.position.clone().sub(kontrol.target).normalize();
+  kamera.position.copy(kontrol.target).addScaledVector(arah, batuAktif.jarakKamera * faktor);
+}
+const kamera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
+kamera.position.set(0, 0.2, 7);
+
+const kontrol = new OrbitControls(kamera, kanvas);
+kontrol.enableDamping = true;
+kontrol.enablePan = false;
+kontrol.minDistance = 4;
+kontrol.maxDistance = 13;
+kontrol.target.set(0, 0.1, 0);
+kontrol.autoRotate = !KURANGI_GERAK;
+kontrol.autoRotateSpeed = 0.6;
+
+const cahayaTepi = new THREE.DirectionalLight(WARNA.periwinkle, 0.6);
+cahayaTepi.position.set(-3, 4, 2);
+scene.add(cahayaTepi);
+
+// sel-sel kecil yang melayang di cairan
+const acak = acakTetap(7);
+const posisiSel = new Float32Array(260 * 3);
+for (let i = 0; i < 260; i++) {
+  posisiSel.set([(acak() - 0.5) * 16, (acak() - 0.5) * 10, (acak() - 0.5) * 12 - 2], i * 3);
+}
+const bentukSel = new THREE.BufferGeometry();
+bentukSel.setAttribute("position", new THREE.BufferAttribute(posisiSel, 3));
+const sel = new THREE.Points(bentukSel, new THREE.PointsMaterial({
+  color: WARNA.periwinkle, size: 0.03, transparent: true, opacity: 0.45, depthWrite: false,
+}));
+scene.add(sel);
+
+const komposer = new EffectComposer(renderer);
+komposer.addPass(new RenderPass(scene, kamera));
+komposer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.7, 0.5, 0.2));
+komposer.addPass(new OutputPass());
+
+// ---------- 2. pemilih batu ----------
+const daftarEl = document.getElementById("pilih");
+for (const b of DAFTAR_BATU) {
+  const li = document.createElement("li");
+  const tombol = document.createElement("button");
+  tombol.type = "button";
+  tombol.textContent = b.nama;
+  tombol.dataset.id = b.id;
+  tombol.setAttribute("aria-pressed", "false");
+  tombol.addEventListener("click", () => tampilkan(b.id));
+  li.append(tombol);
+  daftarEl.append(li);
+}
+
+// ---------- 3. memuat dan menampilkan satu batu ----------
+// Hanya SATU batu yang dirender pada satu waktu ("3D itu anggaran").
+const cacheData = {};
+let batuAktif = null, idAktif = null, waktuBeku = 0;
+
+async function tampilkan(id) {
+  if (id === idAktif) return;
+  idAktif = id;
+  const info = DAFTAR_BATU.find((b) => b.id === id);
+  for (const t of daftarEl.querySelectorAll("button")) t.setAttribute("aria-pressed", String(t.dataset.id === id));
+  document.getElementById("nama").textContent = info.nama;
+  document.getElementById("kalimat").textContent = info.kalimat;
+  document.getElementById("label-data").textContent = "memuat data…";
+
+  let data;
+  try {
+    data = cacheData[id] ??= await (await fetch(`data/${id}.json`)).json();
+  } catch (e) {
+    tampilkanError("Data sinyal tidak bisa dimuat. Buka halaman ini lewat server lokal.");
+    throw e;
+  }
+  if (idAktif !== id) return;   // pengguna sudah pindah ke batu lain saat data dimuat
+
+  if (batuAktif) { scene.remove(batuAktif.kelompok); batuAktif.buang(); }
+  batuAktif = buatBatu(id, data);
+  scene.add(batuAktif.kelompok);
+
+  aturKamera();
+
+  document.getElementById("label-data").textContent =
+    `${data.sinyal} · ${data.kanal} · ${data.fs_asli} Hz · ${data.ringkasan} · data asli`;
+  document.getElementById("kredit").textContent =
+    `Data: ${data.sumber}, rekaman ${data.rekaman} · Lisensi: ${data.lisensi}`;
+  kanvas.setAttribute("aria-label", `Batu ${info.nama}: ${info.kalimat} Menyala mengikuti ${data.sinyal} asli.`);
+
+  // Kurangi gerak: bekukan di saat sinyal paling kuat dalam 3 detik pertama
+  if (KURANGI_GERAK) {
+    let tMaks = 0, bMaks = -1;
+    for (let t = 0; t < 3; t += 1 / data.fs) {
+      const b = batuAktif.intensitasPada(t);
+      if (b > bMaks) { bMaks = b; tMaks = t; }
+    }
+    waktuBeku = tMaks;
+  }
+  history.replaceState(null, "", `#${id}`);
+}
+
+// alamat seperti atlas.html#lumen langsung membuka batu itu
+addEventListener("hashchange", () => {
+  const id = location.hash.slice(1);
+  if (DAFTAR_BATU.some((b) => b.id === id)) tampilkan(id);
+});
+
+// panah kiri/kanan untuk pindah batu
+addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const i = DAFTAR_BATU.findIndex((b) => b.id === idAktif);
+  const j = (i + (e.key === "ArrowRight" ? 1 : -1) + DAFTAR_BATU.length) % DAFTAR_BATU.length;
+  tampilkan(DAFTAR_BATU[j].id);
+});
+
+// Petunjuk "geser untuk memutar" cukup dibaca sekali: hilang setelah batu diputar atau 6 detik.
+const petunjuk = document.querySelector(".petunjuk");
+const sembunyikanPetunjuk = () => petunjuk.classList.add("hilang");
+kanvas.addEventListener("pointerdown", sembunyikanPetunjuk, { once: true });
+setTimeout(sembunyikanPetunjuk, 6000);
+
+// ---------- 4. gerak lambat ----------
+let kecepatan = 1;
+const tombolLambat = document.getElementById("tombol-lambat");
+tombolLambat.addEventListener("click", () => {
+  kecepatan = kecepatan === 1 ? 0.25 : 1;
+  const lambat = kecepatan !== 1;
+  tombolLambat.setAttribute("aria-pressed", String(lambat));
+  tombolLambat.textContent = lambat ? "kembali ke kecepatan asli" : "gerak lambat 4×";
+});
+if (KURANGI_GERAK) tombolLambat.hidden = true;
+
+// ---------- 5. putaran animasi ----------
+const jam = new THREE.Clock();
+let waktuTonton = 0;
+function putar() {
+  waktuTonton += jam.getDelta() * kecepatan;
+  const t = KURANGI_GERAK ? waktuBeku : waktuTonton;
+  batuAktif?.perbarui(t);
+  if (!KURANGI_GERAK) {
+    sel.position.y = (t * 0.03) % 1;
+    sel.rotation.y = t * 0.01;
+  }
+  kontrol.update();
+  komposer.render();
+  requestAnimationFrame(putar);
+}
+
+const awal = location.hash.slice(1);
+await tampilkan(DAFTAR_BATU.some((b) => b.id === awal) ? awal : "cor");
+putar();
+
+addEventListener("resize", () => {
+  kamera.aspect = innerWidth / innerHeight;
+  kamera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  komposer.setSize(innerWidth, innerHeight);
+  aturKamera();
+});
+
+function tampilkanError(pesan) {
+  const el = document.getElementById("pesan-error");
+  el.textContent = pesan;
+  el.style.display = "grid";
+}
+</script>
+</body>
+</html>
