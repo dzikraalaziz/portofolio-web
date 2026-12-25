@@ -1,0 +1,9 @@
+// Pengaturan Cloudflare: web ini statis (HTML/JS/foto), tidak ada server.
+// Semua file di folder ini diunggah apa adanya, kecuali yang ada di .assetsignore.
+{
+  "name": "dzikraalaziz",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": "."
+  }
+}
