@@ -32,8 +32,26 @@ ukur();
 addEventListener("resize", ukur);
 
 const hp = () => innerWidth <= 900;
-const yDasar = () => H * (hp() ? 0.63 : 0.8);               // di bawah teks hero
-const yDari = (v) => yDasar() - normal(v) * H * (hp() ? 0.055 : 0.13);
+const tinggiPuncak = () => H * (hp() ? 0.055 : 0.13);
+
+// Di HP, tinggi layar yang terpakai beda-beda (bilah alamat, browser dalam WhatsApp/Instagram,
+// ukuran huruf), jadi 63% tinggi layar bisa jatuh tepat di tombol hero. Garis dasar didorong ke
+// bawah tombol, dengan jarak setinggi puncak R supaya puncaknya pun tidak menabrak tombol.
+const tombolHero = document.querySelector(".hero .tombol-tombol");
+let bawahTombol = 0;
+let gambarUlang = () => {};                                  // diisi mode diam (kurangi gerak)
+function ukurTombol() {
+  if (!tombolHero) return;
+  const r = tombolHero.getBoundingClientRect();
+  bawahTombol = r.bottom + scrollY;
+  gambarUlang();
+}
+const yDasar = () => {
+  if (!hp()) return H * 0.8;                                 // di bawah teks hero
+  const aman = bawahTombol ? bawahTombol + tinggiPuncak() + 14 : 0;
+  return Math.min(Math.max(H * 0.63, aman), H - 10);
+};
+const yDari = (v) => yDasar() - normal(v) * tinggiPuncak();
 
 function jejak(xUjung, t, geserX, a) {
   const w = warnaKanvas();
@@ -73,6 +91,7 @@ const terlihat = () => Math.max(0, 1 - scrollY / (innerHeight * 0.8));
 if (KURANGI_GERAK) {
   const diam = () => gambar(2.2 + LEBAR_DETIK * 0.6, terlihat());
   diam();
+  gambarUlang = diam;
   addEventListener("scroll", diam, { passive: true });
   addEventListener("resize", diam);
   addEventListener("gantitema", diam);
@@ -86,3 +105,13 @@ if (KURANGI_GERAK) {
     requestAnimationFrame(putar);
   })();
 }
+
+// Posisi tombol berubah saat huruf selesai dimuat, bahasa diganti, layar diputar, atau animasi
+// muncul selesai, jadi diukur ulang di saat-saat itu.
+ukurTombol();
+addEventListener("resize", ukurTombol);
+addEventListener("load", ukurTombol);
+addEventListener("gantibahasa", () => requestAnimationFrame(ukurTombol));
+document.fonts?.ready.then(ukurTombol);
+setTimeout(ukurTombol, 1500);
+setTimeout(ukurTombol, 4000);
